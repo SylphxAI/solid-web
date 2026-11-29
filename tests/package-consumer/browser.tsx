@@ -4,6 +4,9 @@ import { App } from './app';
 
 const root = document.getElementById('app')!;
 const opener = root.querySelector('main > button');
-if (!opener) throw new Error('SSR opener missing');
+const afterOptional = root.querySelector('aside');
+if (!opener || !afterOptional) throw new Error('SSR fixtures missing');
 hydrate(() => <App />, root);
-if (root.querySelector('main > button') !== opener) throw new Error('Hydration replaced the SSR opener');
+if (root.querySelector('main > button') !== opener || root.querySelector('aside') !== afterOptional) {
+  throw new Error('Hydration replaced SSR fixtures');
+}
