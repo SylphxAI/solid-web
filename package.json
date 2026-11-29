@@ -1,6 +1,6 @@
 {
   "name": "@sylphx/solid-web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Host-controlled page metadata and consent UI for SolidJS.",
   "license": "MIT",
   "type": "module",

@@ -6,7 +6,7 @@
 
 ```tsx
 import { PageMeta } from '@sylphx/solid-web/meta';
-import { ConsentDock } from '@sylphx/solid-web/consent';
+import { ConsentDock, hasGlobalPrivacyControl, type ConsentDockChoice } from '@sylphx/solid-web/consent';
 import '@sylphx/solid-web/consent.css'; // browser stylesheet entry only
 ```
 
@@ -14,7 +14,13 @@ The ESM subpaths ship browser and Node SSR builds and TypeScript declarations. K
 
 `PageMeta` takes a `title`, `meta` descriptors (`name` or `property` with `content`), and `links` (`rel`, `href`, and optional `hreflang`). Pass absolute canonical and alternate URLs from the host when needed.
 
-`ConsentDock` takes controlled `open` state, an accessible `label`, `acceptLabel` and `rejectLabel`, and the host's `onAccept` and `onReject`. Pass `returnFocusTo` for the opener and `clearanceScope` for the host element containing the dock. Opt in to focus on open with `focusOnOpen`. Use one dock per clearance scope. To reserve space, consume `--consent-dock-space` on that scope or its descendants; if composing with an independent offset, use `calc(var(--consent-dock-space, 0px) + var(--independent-offset, 0px))`.
+`ConsentDock` takes controlled `open` state and an accessible `label`. Pass `choices` as an ordered array of `{ label, onSelect, id?, emphasis? }` (e.g. Reject, Analytics, Analytics & Ads). Labels should be text or non-interactive content. `emphasis` can be `primary`, `secondary` (the default style), or `subtle`. If `choices` is omitted, use `acceptLabel`, `rejectLabel`, `onAccept`, and `onReject` for two equally styled buttons.
+
+Use `focusOnOpen` to focus the dock on open or when that prop changes from false to true while open. Optional `onEscape` handles an unmodified, uncanceled Escape while open without trapping focus. The host closes the dock by setting `open` to false; pass `returnFocusTo` to restore focus after a choice or Escape closes it.
+
+`hasGlobalPrivacyControl()` is true only for the browser signal `navigator.globalPrivacyControl === true`; it returns false on the server. With `suppressOnGpc`, the dock waits for the browser to mount and stays hidden without reserving space if the signal is true. Without this option the dock ignores the signal. Neither API writes storage or applies a consent decision.
+
+Use one dock per `clearanceScope`. Consume `--consent-dock-space` in padding and scroll-padding on that scope or its descendants. To compose it with an independent offset, use `calc(var(--consent-dock-space, 0px) + var(--independent-offset, 0px))`.
 
 ## Verify from source
 

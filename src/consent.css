@@ -37,7 +37,7 @@
 
 .consent-dock__choices {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   gap: .5rem;
 }
 
@@ -49,6 +49,18 @@
   overflow-wrap: inherit;
 }
 
+.consent-dock__choices > button[data-emphasis="primary"] {
+  background: ButtonText;
+  color: ButtonFace;
+}
+
+.consent-dock__choices > button[data-emphasis="subtle"] {
+  background: transparent;
+  border-color: transparent;
+  color: CanvasText;
+  text-decoration: underline;
+}
+
 .consent-dock__choices > button:focus-visible {
   outline: 2px solid;
   outline-offset: 2px;
@@ -56,7 +68,7 @@
 
 @media (min-width: 42rem) {
   .consent-dock__layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
   }
 
   .consent-dock__choices {
