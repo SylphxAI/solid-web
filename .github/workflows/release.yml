@@ -51,21 +51,30 @@ jobs:
           test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
           gh api "repos/$GITHUB_REPOSITORY/branches/main" | jq -e --arg sha "$RELEASE_SHA" '.protected == true and .commit.sha == $sha'
           run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=merge_group&status=success&head_sha=$RELEASE_SHA" |
-            jq -er --arg sha "$RELEASE_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .event == "merge_group" and .conclusion == "success")][0].id // empty')
+            jq -er --arg sha "$RELEASE_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .event == "merge_group" and .conclusion == "success" and .path == ".github/workflows/ci.yml")][0].id // empty')
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" |
             jq -e --arg sha "$RELEASE_SHA" '
-              def passed($name): any(.jobs[]; .head_sha == $sha and .name == $name and .conclusion == "success");
-              passed("ci-ok")
-              and passed("gates / static-and-policy")
-              and passed("gates / e2e-and-live-truth")
+              def job($name): [.jobs[] | select(.name == $name)];
+              def one_ok($name): (job($name) | length) == 1 and job($name)[0].head_sha == $sha and job($name)[0].conclusion == "success";
+              def step_is($name; $step; $c):
+                ([job($name)[0].steps[] | select(.name == $step)] | length) == 1
+                and ([job($name)[0].steps[] | select(.name == $step)][0].conclusion == $c);
+              (.total_count | type == "number")
+              and .total_count <= (.jobs | length)
+              and one_ok("ci-ok")
+              and one_ok("gates / static-and-policy")
+              and one_ok("gates / real-contracts")
+              and one_ok("gates / e2e-and-live-truth")
               and (
-                any(.jobs[]; .head_sha == $sha and .name == "gates / e2e-and-live-truth" and .conclusion == "success"
-                  and any(.steps[]; .name == "Run Gate 5 built-artifact black-box E2E" and .conclusion == "success"))
+                (
+                  step_is("gates / real-contracts"; "Run Gate 3 real-dependency contracts"; "success")
+                  and step_is("gates / e2e-and-live-truth"; "Run Gate 5 built-artifact black-box E2E"; "success")
+                )
                 or (
-                  any(.jobs[]; .head_sha == $sha and .name == "gates / static-and-policy" and .conclusion == "success"
-                    and any(.steps[]; .name == "Validate caller pool inputs against canonical allowlist" and .conclusion == "skipped"))
-                  and any(.jobs[]; .head_sha == $sha and .name == "gates / e2e-and-live-truth" and .conclusion == "success"
-                    and any(.steps[]; .name == "Run Gate 5 built-artifact black-box E2E" and .conclusion == "skipped"))
+                  step_is("gates / static-and-policy"; "Run SylphxAI/.github/.github/actions/tree-verified-check@main"; "success")
+                  and step_is("gates / static-and-policy"; "Validate caller pool inputs against canonical allowlist"; "skipped")
+                  and step_is("gates / real-contracts"; "Run Gate 3 real-dependency contracts"; "skipped")
+                  and step_is("gates / e2e-and-live-truth"; "Run Gate 5 built-artifact black-box E2E"; "skipped")
                 )
               )
             '

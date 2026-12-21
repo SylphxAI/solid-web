@@ -64,7 +64,10 @@ test('only explicit dispatch can publish and tokens cannot reach test jobs', () 
     checks: 'read',
     actions: 'read',
   });
+  assert.equal(ci.jobs.gates.if, "${{ github.repository_id == '1473701321' && github.event.repository.visibility == 'public' }}");
   assert.equal(ci.jobs.gates.uses, 'SylphxAI/.github/.github/workflows/standard-ci.yml@main');
+  assert.equal(ci.jobs['ci-ok']['runs-on'], 'ubuntu-latest');
+  assert.deepEqual(ci.jobs['ci-ok'].permissions, { contents: 'read', 'pull-requests': 'read' });
   assert.match(ci.jobs['ci-ok'].if, /\balways\(\)/);
   assert.deepEqual(ci.jobs['ci-ok'].needs, ['gates']);
   assert.deepEqual(release.permissions, {});
@@ -81,52 +84,72 @@ test('only explicit dispatch can publish and tokens cannot reach test jobs', () 
   }
 });
 
-test('prepare CI receipt check accepts direct Gate 5 or exact-tree reuse and rejects incomplete runs', async () => {
+test('prepare CI receipt check accepts direct Gate 3+5 or positive tree-verified reuse and rejects incomplete runs', async () => {
   const { spawnSync } = await import('node:child_process');
   const run = release.jobs.prepare.steps.find((s) => s.name === 'Verify source and required CI receipt').run;
+  assert.match(run, /\.path == "\.github\/workflows\/ci\.yml"/);
   const match = run.match(/\/actions\/runs\/\$run_id\/jobs\?per_page=100" \|\s*jq -e --arg sha "\$RELEASE_SHA" '([\s\S]+?)'/);
   assert.ok(match, 'missing jq receipt check');
   const filter = match[1];
+  const TV = 'Run SylphxAI/.github/.github/actions/tree-verified-check@main';
+  const ALLOW = 'Validate caller pool inputs against canonical allowlist';
+  const G3 = 'Run Gate 3 real-dependency contracts';
+  const G5 = 'Run Gate 5 built-artifact black-box E2E';
   const job = (name, conclusion, steps = [], head_sha = sha) => ({ head_sha, name, conclusion, steps });
+  const direct = () => [
+    job('ci-ok', 'success'),
+    job('gates / static-and-policy', 'success', [{ name: TV, conclusion: 'success' }, { name: ALLOW, conclusion: 'success' }]),
+    job('gates / real-contracts', 'success', [{ name: G3, conclusion: 'success' }]),
+    job('gates / e2e-and-live-truth', 'success', [{ name: G5, conclusion: 'success' }]),
+  ];
+  const reused = (tvConclusion = 'success') => [
+    job('ci-ok', 'success'),
+    job('gates / static-and-policy', 'success', [
+      ...(tvConclusion === null ? [] : [{ name: TV, conclusion: tvConclusion }]),
+      { name: ALLOW, conclusion: 'skipped' },
+    ]),
+    job('gates / real-contracts', 'success', [{ name: G3, conclusion: 'skipped' }]),
+    job('gates / e2e-and-live-truth', 'success', [{ name: G5, conclusion: 'skipped' }]),
+  ];
   const cases = [
-    ['direct Gate 5 success', [
+    ['direct Gate 3+5 success', direct(), true],
+    ['exact-tree short-circuit reuse with positive tree-verified-check', reused('success'), true],
+    ['short-circuit missing tree-verified-check step', reused(null), false],
+    ['short-circuit failed tree-verified-check', reused('failure'), false],
+    ['short-circuit cancelled tree-verified-check', reused('cancelled'), false],
+    ['short-circuit skipped tree-verified-check', reused('skipped'), false],
+    ['missing ci-ok', direct().filter((j) => j.name !== 'ci-ok'), false],
+    ['missing Gate 3 job', direct().filter((j) => j.name !== 'gates / real-contracts'), false],
+    ['Gate 3 skipped on direct run', [
       job('ci-ok', 'success'),
-      job('gates / static-and-policy', 'success', [{ name: 'Validate caller pool inputs against canonical allowlist', conclusion: 'success' }]),
-      job('gates / e2e-and-live-truth', 'success', [{ name: 'Run Gate 5 built-artifact black-box E2E', conclusion: 'success' }]),
-    ], true],
-    ['exact-tree short-circuit reuse', [
-      job('ci-ok', 'success'),
-      job('gates / static-and-policy', 'success', [{ name: 'Validate caller pool inputs against canonical allowlist', conclusion: 'skipped' }]),
-      job('gates / e2e-and-live-truth', 'success', [{ name: 'Run Gate 5 built-artifact black-box E2E', conclusion: 'skipped' }]),
-    ], true],
-    ['missing ci-ok', [
-      job('gates / static-and-policy', 'success', [{ name: 'Validate caller pool inputs against canonical allowlist', conclusion: 'success' }]),
-      job('gates / e2e-and-live-truth', 'success', [{ name: 'Run Gate 5 built-artifact black-box E2E', conclusion: 'success' }]),
+      job('gates / static-and-policy', 'success', [{ name: TV, conclusion: 'success' }, { name: ALLOW, conclusion: 'success' }]),
+      job('gates / real-contracts', 'success', [{ name: G3, conclusion: 'skipped' }]),
+      job('gates / e2e-and-live-truth', 'success', [{ name: G5, conclusion: 'success' }]),
     ], false],
     ['Gate 5 skipped without short-circuit', [
       job('ci-ok', 'success'),
-      job('gates / static-and-policy', 'success', [{ name: 'Validate caller pool inputs against canonical allowlist', conclusion: 'success' }]),
-      job('gates / e2e-and-live-truth', 'success', [{ name: 'Run Gate 5 built-artifact black-box E2E', conclusion: 'skipped' }]),
+      job('gates / static-and-policy', 'success', [{ name: TV, conclusion: 'success' }, { name: ALLOW, conclusion: 'success' }]),
+      job('gates / real-contracts', 'success', [{ name: G3, conclusion: 'success' }]),
+      job('gates / e2e-and-live-truth', 'success', [{ name: G5, conclusion: 'skipped' }]),
     ], false],
     ['static-and-policy failed with skipped step', [
       job('ci-ok', 'success'),
-      job('gates / static-and-policy', 'failure', [{ name: 'Validate caller pool inputs against canonical allowlist', conclusion: 'skipped' }]),
-      job('gates / e2e-and-live-truth', 'success', [{ name: 'Run Gate 5 built-artifact black-box E2E', conclusion: 'skipped' }]),
+      job('gates / static-and-policy', 'failure', [{ name: TV, conclusion: 'success' }, { name: ALLOW, conclusion: 'skipped' }]),
+      job('gates / real-contracts', 'success', [{ name: G3, conclusion: 'skipped' }]),
+      job('gates / e2e-and-live-truth', 'success', [{ name: G5, conclusion: 'skipped' }]),
     ], false],
-    ['wrong head_sha on e2e job', [
-      job('ci-ok', 'success'),
-      job('gates / static-and-policy', 'success', [{ name: 'Validate caller pool inputs against canonical allowlist', conclusion: 'success' }]),
-      job('gates / e2e-and-live-truth', 'success', [{ name: 'Run Gate 5 built-artifact black-box E2E', conclusion: 'success' }], 'a'.repeat(40)),
-    ], false],
-    ['wrong Gate 5 step name', [
-      job('ci-ok', 'success'),
-      job('gates / static-and-policy', 'success', [{ name: 'Validate caller pool inputs against canonical allowlist', conclusion: 'success' }]),
-      job('gates / e2e-and-live-truth', 'success', [{ name: 'Run npm run verify', conclusion: 'success' }]),
-    ], false],
+    ...['ci-ok', 'gates / static-and-policy', 'gates / real-contracts', 'gates / e2e-and-live-truth'].map((bad) => [
+      `wrong head_sha on ${bad}`,
+      direct().map((j) => (j.name === bad ? { ...j, head_sha: 'a'.repeat(40) } : j)),
+      false,
+    ]),
+    ['wrong Gate 5 step name', direct().map((j) => (j.name === 'gates / e2e-and-live-truth' ? { ...j, steps: [{ name: 'Run npm run verify', conclusion: 'success' }] } : j)), false],
+    ['duplicate ci-ok job', [...direct(), job('ci-ok', 'failure')], false],
+    ['truncated total_count', direct(), false, 9],
   ];
-  for (const [label, jobs, allowed] of cases) {
+  for (const [label, jobs, allowed, total_count = jobs.length] of cases) {
     const res = spawnSync('jq', ['-e', '--arg', 'sha', sha, filter], {
-      input: JSON.stringify({ jobs }),
+      input: JSON.stringify({ total_count, jobs }),
       encoding: 'utf8',
     });
     assert.equal(res.status === 0, allowed, label);
