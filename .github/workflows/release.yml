@@ -52,8 +52,23 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/branches/main" | jq -e --arg sha "$RELEASE_SHA" '.protected == true and .commit.sha == $sha'
           run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=merge_group&status=success&head_sha=$RELEASE_SHA" |
             jq -er --arg sha "$RELEASE_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .event == "merge_group" and .conclusion == "success")][0].id // empty')
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" |
-            jq -e --arg sha "$RELEASE_SHA" 'any(.jobs[]; .head_sha == $sha and .name == "ci-ok" and .conclusion == "success" and any(.steps[]; .name == "Run npm run verify" and .conclusion == "success"))'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" |
+            jq -e --arg sha "$RELEASE_SHA" '
+              def passed($name): any(.jobs[]; .head_sha == $sha and .name == $name and .conclusion == "success");
+              passed("ci-ok")
+              and passed("gates / static-and-policy")
+              and passed("gates / e2e-and-live-truth")
+              and (
+                any(.jobs[]; .head_sha == $sha and .name == "gates / e2e-and-live-truth" and .conclusion == "success"
+                  and any(.steps[]; .name == "Run Gate 5 built-artifact black-box E2E" and .conclusion == "success"))
+                or (
+                  any(.jobs[]; .head_sha == $sha and .name == "gates / static-and-policy" and .conclusion == "success"
+                    and any(.steps[]; .name == "Validate caller pool inputs against canonical allowlist" and .conclusion == "skipped"))
+                  and any(.jobs[]; .head_sha == $sha and .name == "gates / e2e-and-live-truth" and .conclusion == "success"
+                    and any(.steps[]; .name == "Run Gate 5 built-artifact black-box E2E" and .conclusion == "skipped"))
+                )
+              )
+            '
           node --input-type=commonjs -e '
             const p = require("./package.json");
             if (p.name !== "@sylphx/solid-web" || p.license !== "MIT" ||
@@ -79,6 +94,7 @@ jobs:
         with:
           name: verified-npm-tarball-${{ github.run_attempt }}
           path: ${{ runner.temp }}/release/*.tgz
+          retention-days: 7
           if-no-files-found: error
 
   publish:

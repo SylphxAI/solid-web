@@ -28,4 +28,4 @@ Requires Node.js 22.12+ and Chromium. Run `npm ci --ignore-scripts`, then `npx p
 
 ## License and releases
 
-The source and package are [MIT licensed](LICENSE). Verification runs on pull requests and merge groups; neither event can publish. The separate release workflow accepts an explicit dispatch for the exact checked commit on protected `main`. It tests the packed artifact, then verifies its digest before publishing those same bytes with npm OIDC. It requires npm Trusted Publishing to be configured separately.
+The source and package are [MIT licensed](LICENSE). Verification runs on pull requests, merge groups, pushes to `main`, and manual dispatches; none of these events can publish. The separate release workflow accepts an explicit dispatch for the exact checked commit on protected `main`. It tests the packed artifact, then verifies its digest before publishing those same bytes with npm OIDC. It requires npm Trusted Publishing to be configured separately.
