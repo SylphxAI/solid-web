@@ -13,6 +13,14 @@ import { ConnectedConsentDock } from '@sylphx/solid-web/consent';
 
 The Platform SDK mounts its accessible dock and preference center in `document.body` after hydration and removes them on unmount. It owns styling, key resolution, Global Privacy Control suppression, choices and ledger updates. No stylesheet import, local store, or sign-in UI is needed. The SDK can use a `sylphx-publishable-key` meta tag, a recognized first-party host or a verified portal default. For an explicit integration, pass SDK options as props, e.g. `<ConnectedConsentDock publishableKey={publicKey} sessionToken={getSessionToken} />`. Supply a callback for the current session, not a token string. Never send a secret key to the browser.
 
+## Keel web titles
+
+```sh
+npm install keel-consent-provider@npm:@sylphx/solid-web@0.2.0
+```
+
+Install in the title root and commit the manifest and lockfile. With Keel's web consent provider support, `keel pack` automatically ships the SDK on each site page and canvas shell, except in ephemeral packs. Don't also mount the Solid component. The provider reads the same runtime key metadata or host defaults as above, and feeds the SDK's effective analytics choice to Keel's optional analytics bridge. Neither a custom script nor a second consent store is necessary.
+
 ## Controlled components
 
 ```tsx
