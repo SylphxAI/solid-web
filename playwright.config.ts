@@ -2,6 +2,9 @@ import { existsSync } from 'node:fs';
 import { defineConfig } from '@playwright/test';
 
 const projects = [
+  { name: 'shell', testMatch: 'shell.spec.ts', use: { baseURL: 'http://127.0.0.1:4173' } },
+  { name: 'metadata', testMatch: 'metadata.spec.ts' },
+  { name: 'admin', testMatch: 'admin.spec.ts', use: { baseURL: 'http://127.0.0.1:4173' } },
   { name: 'meta', testMatch: 'meta.spec.ts', use: { baseURL: 'http://127.0.0.1:4173' } },
   { name: 'consent', testMatch: 'consent.spec.ts', use: { baseURL: 'http://127.0.0.1:4174' } },
   { name: 'package', testMatch: 'package.spec.ts' },

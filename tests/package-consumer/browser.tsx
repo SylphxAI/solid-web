@@ -1,3 +1,5 @@
+import '@sylphx/solid-web/shell.css';
+import '@sylphx/solid-web/admin.css';
 import { hydrate } from 'solid-js/web';
 import '@sylphx/solid-web/consent.css';
 import { App } from './app';

@@ -1,6 +1,6 @@
 # Solid Web
 
-`@sylphx/solid-web` provides page metadata and consent components for SolidJS 1.9.
+SolidJS 1.9 application primitives: [Shell, commands and loading](SHELL.md) · [Configuration editor](ADMIN.md) · [SEO, sitemap and locale](SEO.md). Import only the subpaths you use.
 
 ## Connected consent
 
@@ -16,7 +16,7 @@ The Platform SDK mounts its accessible dock and preference center in `document.b
 ## Keel web titles
 
 ```sh
-npm install keel-consent-provider@npm:@sylphx/solid-web@0.2.0
+npm install keel-consent-provider@npm:@sylphx/solid-web@0.4.0
 ```
 
 Install in the title root and commit the manifest and lockfile. With Keel's web consent provider support, `keel pack` automatically ships the SDK on each site page and canvas shell, except in ephemeral packs. Don't also mount the Solid component. The provider reads the same runtime key metadata or host defaults as above, and feeds the SDK's effective analytics choice to Keel's optional analytics bridge. Neither a custom script nor a second consent store is necessary.

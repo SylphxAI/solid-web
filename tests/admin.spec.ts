@@ -1,0 +1,42 @@
+import { test, expect } from '@playwright/test';
+
+test('publishes, previews, cancels and confirms restores with an explicit reason', async ({page}) => {
+  await page.goto('/tests/admin.fixture.html');
+  const field = page.getByLabel('Name', {exact:true});
+  await field.fill('new');
+  const publish = page.getByRole('button', {name:'Publish changes'});
+  await expect(publish).toBeDisabled();
+  await page.getByLabel('Reason').fill('Review complete');
+  await publish.click();
+  await expect(page.getByText('Config hash config-3')).toBeVisible();
+  await field.fill('pending');
+  await page.getByText('Revision 1 · Editor').click();
+  const restore = page.getByText('Review restore of revision 1');
+  await restore.click();
+  await expect(page.locator('td')).toHaveText(['new','old']);
+  await page.getByText('Cancel restore').click();
+  await expect(field).toHaveValue('pending');
+  await restore.click();
+  await page.getByLabel('Reason').fill('Revert');
+  await page.getByText('Confirm restore').click();
+  await expect(field).toHaveValue('old');
+  await expect(page.getByText('Published revision 4 from revision 1.')).toBeVisible();
+});
+test('conflicts block stale retries, switching clears scope and revocation locks', async ({page}) => {
+  await page.goto('/tests/admin.fixture.html');
+  const field = page.getByLabel('Name', {exact:true});
+  const publish = page.getByRole('button', {name:'Publish changes'});
+  await field.fill('conflict');
+  await page.getByLabel('Reason').fill('Sensitive');
+  await publish.click();
+  await expect(page.getByText('Another update was published first.')).toBeVisible();
+  await expect(publish).toBeDisabled();
+  await page.getByText('Switch').click();
+  await expect(field).toHaveValue('second');
+  await expect(page.getByLabel('Reason')).toHaveValue('');
+  await field.fill('denied');
+  await page.getByLabel('Reason').fill('Retry');
+  await publish.click();
+  await expect(page.getByText('Locked')).toBeVisible();
+  await expect(field).toHaveCount(0);
+});
