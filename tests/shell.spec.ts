@@ -24,6 +24,14 @@ test('SSR renders landmarks and pending content without browser globals', async 
     expect(html).toContain('<main');
     expect(html).toContain('Open command palette');
     expect(html).toContain('Loading activity');
+    const localized = renderToString(() => Shell({ brand: 'A', nav: 'Inicio', children: 'B',
+      labels: { skip: 'Saltar al contenido', primary: 'Principal', search: 'Buscar' },
+      commands: [{ id: 'help', label: 'Ayuda', run: () => {} }],
+    }));
+    expect(localized).toContain('Saltar al contenido');
+    expect(localized).toContain('aria-label="Principal"');
+    expect(localized).toContain('aria-label="Buscar"');
+    expect(localized).not.toContain('Search commands');
     expect(renderToString(() => Shell({ brand: 'B', children: 'Ready' }))).not.toContain('Open command palette');
   } finally { await server.close(); }
 });

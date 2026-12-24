@@ -9,7 +9,21 @@ export interface Command {
   run: () => void;
 }
 
+export interface ShellLabels {
+  skip: string;
+  toggle: string;
+  primary: string;
+  commands: string;
+  open: string;
+  palette: string;
+  search: string;
+  close: string;
+  hint: string;
+  empty: string;
+}
+
 export interface ShellProps {
+  labels?: Partial<ShellLabels>;
   brand: JSX.Element;
   commands?: readonly Command[];
   children: JSX.Element;
@@ -36,10 +50,10 @@ export function Shell(props: ShellProps): JSX.Element {
 
   return (
     <div class="sw-shell" data-theme={props.theme ?? 'auto'}>
-      <a class="sw-skip" href={`#${id}-main`}>Skip to content</a>
+      <a class="sw-skip" href={`#${id}-main`}>{props.labels?.skip ?? 'Skip to content'}</a>
       <header class="sw-bar">
         <Show when={nav()}>
-          <button type="button" class="sw-button sw-menu" aria-label="Toggle navigation"
+          <button type="button" class="sw-button sw-menu" aria-label={props.labels?.toggle ?? 'Toggle navigation'}
             ref={toggle} aria-controls={`${id}-nav`} aria-expanded={expanded()}
             onClick={() => setExpanded(!expanded())} onKeyDown={closeNav}>
             <Icon path="M4 6h16M4 12h16M4 18h16" />
@@ -47,13 +61,13 @@ export function Shell(props: ShellProps): JSX.Element {
         </Show>
         <div class="sw-brand">{props.brand}</div>
         <Show when={props.commands?.length}>
-          <CommandPalette commands={props.commands!} />
+          <CommandPalette labels={props.labels} commands={props.commands!} />
         </Show>
         <div class="sw-actions">{props.actions}</div>
       </header>
       <div class="sw-layout">
         <Show when={nav()}>
-          <nav id={`${id}-nav`} class="sw-nav" aria-label="Primary" data-expanded={expanded()}
+          <nav id={`${id}-nav`} class="sw-nav" aria-label={props.labels?.primary ?? 'Primary'} data-expanded={expanded()}
             onKeyDown={closeNav} onClick={event => {
               if (expanded() && toggle.offsetWidth && (event.target as Element).closest('a[href]')) {
                 setExpanded(false);
@@ -78,7 +92,7 @@ function Icon(props: { path: string }) {
   );
 }
 
-function CommandPalette(props: { commands: readonly Command[] }) {
+function CommandPalette(props: { labels: ShellProps['labels']; commands: readonly Command[] }) {
   const id = createUniqueId();
   const [shortcut, setShortcut] = createSignal('Ctrl K');
   const [query, setQuery] = createSignal('');
@@ -177,23 +191,23 @@ function CommandPalette(props: { commands: readonly Command[] }) {
 
   return (
     <>
-      <button type="button" ref={trigger} class="sw-button sw-trigger" aria-label="Open command palette"
+      <button type="button" ref={trigger} class="sw-button sw-trigger" aria-label={props.labels?.open ?? 'Open command palette'}
         aria-haspopup="dialog" aria-controls={id} aria-keyshortcuts="Control+K Meta+K" onClick={show}>
         <Icon path="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6" />
-        <span>Commands</span><kbd>{shortcut()}</kbd>
+        <span>{props.labels?.commands ?? 'Commands'}</span><kbd>{shortcut()}</kbd>
       </button>
-      <dialog id={id} ref={dialog} class="sw-palette" aria-label="Command palette"
+      <dialog id={id} ref={dialog} class="sw-palette" aria-label={props.labels?.palette ?? 'Command palette'}
         onKeyDown={handleKey} onCancel={event => { event.preventDefault(); close(); }}
         onClick={event => { if (event.target === dialog) close(); }}>
         <div class="sw-panel">
           <div class="sw-search">
-            <input ref={search} role="combobox" aria-label="Search commands" placeholder="Search commands…"
+            <input ref={search} role="combobox" aria-label={props.labels?.search ?? 'Search commands'} placeholder={props.labels?.search ?? 'Search commands…'}
               autocomplete="off" spellcheck={false} aria-autocomplete="list" aria-expanded={open()}
               aria-controls={`${id}-list`} aria-activedescendant={results().length ? optionId(index()) : undefined}
               value={query()} onInput={event => { setQuery(event.currentTarget.value); select(undefined); }} />
-            <button type="button" ref={dismiss} class="sw-button" aria-label="Close command palette" onClick={close}>Esc</button>
+            <button type="button" ref={dismiss} class="sw-button" aria-label={props.labels?.close ?? 'Close command palette'} onClick={close}>Esc</button>
           </div>
-          <ul role="listbox" ref={list} id={`${id}-list`} aria-label="Commands">
+          <ul role="listbox" ref={list} id={`${id}-list`} aria-label={props.labels?.commands ?? 'Commands'}>
             <For each={results()}>{(command, i) => (
               <li role="option" id={optionId(i())} aria-selected={index() === i()}
                 onClick={() => run(command)}>
@@ -203,7 +217,7 @@ function CommandPalette(props: { commands: readonly Command[] }) {
             )}</For>
           </ul>
           <div class="sw-hints" role="status">
-            {results().length ? '↑ ↓ to navigate · Enter to run' : 'No matching commands'}
+            {results().length ? props.labels?.hint ?? '↑ ↓ to navigate · Enter to run' : props.labels?.empty ?? 'No matching commands'}
           </div>
         </div>
       </dialog>
@@ -252,6 +266,7 @@ export function Progressive(props: ProgressiveProps): JSX.Element {
 export interface ToastProps {
   message: string;
   tone?: 'info' | 'success' | 'danger';
+  dismissLabel?: string;
   onDismiss: () => void;
 }
 
@@ -261,7 +276,7 @@ export function Toast(props: ToastProps): JSX.Element {
     <div class="sw-toast" data-tone={props.tone ?? 'info'}>
       <div role="status" aria-atomic="true">{props.message}</div>
       <Show when={props.message}>
-        <button class="sw-button" type="button" aria-label="Dismiss notification" onClick={() => props.onDismiss()}>
+        <button class="sw-button" type="button" aria-label={props.dismissLabel ?? 'Dismiss notification'} onClick={() => props.onDismiss()}>
           <Icon path="M6 6l12 12M6 18 18 6" />
         </button>
       </Show>

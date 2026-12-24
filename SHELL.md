@@ -30,6 +30,8 @@ function Workspace() {
 }
 ```
 
+Translate built-in controls with `labels` (`Partial<ShellLabels>`). Supply `skip`, `toggle`, `primary`, `commands`, `open`, `palette`, `search`, `close`, `hint` and `empty` from the same locale as the server-rendered page. Missing entries fall back to English. Supply `label` on pending content and `dismissLabel` on `Toast` for localized assistive text.
+
 ## Commands
 
 `commands?: readonly Command[]` takes unique, stable `id` strings, plain text `label` strings and `run: () => void`. Pass only actions available in the current scope. An empty or omitted list registers no shortcut and renders no trigger. The shell neither fetches commands nor performs authorization, confirmation, routing or persistence. Handle errors from asynchronous actions in the host.
