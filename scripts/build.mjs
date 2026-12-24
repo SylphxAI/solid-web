@@ -19,5 +19,14 @@ for (const ssr of [false, true]) {
     },
   });
 }
+// Keel packs a same-origin classic script. Bundle the SDK here, never Solid.
+await build({
+  configFile: false,
+  build: {
+    target: 'es2022',
+    outDir: 'dist/keel',
+    lib: { entry: 'src/keel.ts', formats: ['iife'], name: 'KeelConsent', fileName: () => 'consent.js' },
+  },
+});
 await copyFile('src/consent.css', 'dist/browser/consent.css');
 execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '--declaration', '--emitDeclarationOnly'], { stdio: 'inherit' });
