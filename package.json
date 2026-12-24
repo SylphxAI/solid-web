@@ -1,11 +1,14 @@
 {
   "name": "@sylphx/solid-web",
-  "version": "0.2.0",
-  "description": "Host-controlled page metadata and consent UI for SolidJS.",
+  "version": "0.3.0",
+  "description": "Accessible SaaS shell, revisioned configuration console, SEO, localization and consent for SolidJS.",
   "license": "MIT",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "SHELL.md",
+    "SEO.md",
+    "ADMIN.md"
   ],
   "sideEffects": [
     "**/*.css"
@@ -21,7 +24,29 @@
       "browser": "./dist/browser/consent.js",
       "default": "./dist/server/consent.js"
     },
-    "./consent.css": "./dist/browser/consent.css"
+    "./consent.css": "./dist/browser/consent.css",
+    "./shell": {
+      "types": "./dist/shell.d.ts",
+      "browser": "./dist/browser/shell.js",
+      "default": "./dist/server/shell.js"
+    },
+    "./locale": {
+      "types": "./dist/locale.d.ts",
+      "browser": "./dist/browser/locale.js",
+      "default": "./dist/server/locale.js"
+    },
+    "./seo": {
+      "types": "./dist/seo.d.ts",
+      "browser": "./dist/browser/seo.js",
+      "default": "./dist/server/seo.js"
+    },
+    "./admin": {
+      "types": "./dist/admin.d.ts",
+      "browser": "./dist/browser/admin.js",
+      "default": "./dist/server/admin.js"
+    },
+    "./shell.css": "./dist/browser/shell.css",
+    "./admin.css": "./dist/browser/admin.css"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

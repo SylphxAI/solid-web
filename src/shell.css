@@ -1,0 +1,299 @@
+/* Scoped aliases for the enterprise design roles. Standalone defaults match
+   Sylphx blue; no reset, font download or mutation of shared --tse-* values. */
+.sw-shell {
+  color-scheme: light dark;
+  --sw-paper: var(--tse-color-canvas, color(srgb 1 1 1));
+  --sw-ink: var(--tse-color-text, color(srgb .06 .08 .12));
+  --sw-slate: var(--tse-color-action, color(srgb .15 .17 .22));
+  --sw-azure: var(--tse-color-focus, color(srgb .18 .29 1));
+  --sw-text: light-dark(var(--sw-ink), var(--sw-paper));
+  --sw-muted: light-dark(var(--tse-color-muted, color(srgb .3 .34 .4)), color-mix(in srgb, var(--sw-paper) 72%, var(--sw-ink)));
+  --sw-surface: light-dark(var(--sw-paper), color-mix(in srgb, var(--sw-paper) 5%, var(--sw-ink)));
+  --sw-bg: light-dark(color-mix(in srgb, var(--sw-ink) 2%, var(--sw-paper)), var(--sw-ink));
+  --sw-raised: color-mix(in srgb, var(--sw-text) 5%, var(--sw-surface));
+  --sw-action: light-dark(var(--sw-slate), var(--tse-color-on-action, var(--sw-paper)));
+  --sw-on-action: light-dark(var(--tse-color-on-action, var(--sw-paper)), var(--sw-ink));
+  --sw-focus: light-dark(var(--sw-azure), color-mix(in srgb, var(--sw-azure) 42%, var(--sw-paper)));
+  --sw-accent: var(--sw-focus);
+  --sw-selected: color-mix(in srgb, var(--sw-accent) 9%, var(--sw-surface));
+  --sw-border: light-dark(var(--tse-color-border, color(srgb .42 .46 .5)), color-mix(in srgb, var(--sw-text) 56%, var(--sw-surface)));
+  --sw-line: color-mix(in srgb, var(--sw-border) 28%, var(--sw-surface));
+  --sw-good: var(--tse-color-success, color(srgb .02 .38 .2));
+  --sw-bad: var(--tse-color-danger, color(srgb .65 .05 .1));
+  --sw-success: light-dark(var(--sw-good), color-mix(in srgb, var(--sw-good) 45%, var(--sw-paper)));
+  --sw-danger: light-dark(var(--sw-bad), color-mix(in srgb, var(--sw-bad) 45%, var(--sw-paper)));
+  --sw-hairline: var(--tse-hairline, .0625rem);
+  --sw-ring: max(var(--tse-ring, 1.5pt), 1.5pt);
+  --sw-tight: var(--tse-gap-tight, .25rem);
+  --sw-gap: var(--tse-gap-related, .5rem);
+  --sw-inset: var(--tse-gap-inset, .75rem);
+  --sw-pad: var(--tse-gap-block, 1rem);
+  --sw-group: var(--tse-gap-group, 1.5rem);
+  --sw-radius: var(--tse-space-8, .5rem);
+  --sw-touch: max(var(--tse-target-touch, 36pt), 36pt);
+  --sw-row: max(var(--tse-row, 2.5rem), 2.5rem);
+  --sw-control: 2.25rem;
+  --sw-label: var(--tse-type-label-size, .875rem);
+  --sw-caption: var(--tse-type-caption-size, .75rem);
+  --sw-body: var(--tse-type-body-size, 1rem);
+  --sw-mono: 'Geist Mono', ui-monospace, monospace;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--sw-bg);
+  color: var(--sw-text);
+  font: var(--sw-body) / var(--tse-type-body-line, 1.5rem) var(--tse-font-body, Geist, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.sw-shell[data-theme="light"] { color-scheme: light; }
+.sw-shell[data-theme="dark"] { color-scheme: dark; }
+
+.sw-shell :where(*, *::before, *::after) { box-sizing: border-box; }
+.sw-shell :focus-visible {
+  outline: var(--sw-ring) solid var(--sw-focus);
+  outline-offset: var(--sw-ring);
+}
+.sw-shell .sw-skip {
+  position: fixed;
+  inset-block-start: var(--sw-gap);
+  inset-inline-start: var(--sw-gap);
+  transform: translateY(-200%);
+  z-index: 2;
+  padding: var(--sw-inset);
+  color: var(--sw-on-action);
+  background: var(--sw-action);
+  border-radius: var(--sw-radius);
+}
+.sw-shell .sw-skip:focus { transform: none; }
+.sw-shell :where(.sw-bar, .sw-brand, .sw-actions, .sw-layout, .sw-search) {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sw-gap);
+}
+.sw-shell .sw-bar {
+  min-block-size: 3.25rem;
+  padding: var(--sw-tight) var(--sw-group);
+  padding-block-start: max(var(--sw-tight), env(safe-area-inset-top));
+  flex-wrap: wrap;
+  background: var(--sw-surface);
+  border-block-end: var(--sw-hairline) solid var(--sw-line);
+}
+.sw-shell .sw-brand {
+  flex: 1 1 10rem;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.sw-shell .sw-brand > *, .sw-shell .sw-actions > * { max-inline-size: 100%; }
+.sw-shell .sw-actions { flex-wrap: wrap; margin-inline-start: var(--sw-gap); }
+.sw-shell :where(.sw-actions, .sw-empty > div):empty { display: none; }
+.sw-shell .sw-layout { align-items: stretch; gap: 0; flex: 1; }
+.sw-shell .sw-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sw-tight);
+  flex: 0 0 15.25rem;
+  min-inline-size: 0;
+  padding: var(--sw-pad) var(--sw-inset);
+  background: var(--sw-surface);
+  border-inline-end: var(--sw-hairline) solid var(--sw-line);
+}
+.sw-shell .sw-main {
+  flex: 1;
+  min-inline-size: 0;
+  max-inline-size: 90rem;
+  margin-inline: auto;
+  padding: var(--sw-group);
+  padding-block-end: calc(var(--sw-group) + env(safe-area-inset-bottom));
+}
+.sw-shell .sw-main:focus-visible { outline-offset: calc(-2 * var(--sw-ring)); }
+.sw-shell :where(.sw-button, .sw-nav a, .sw-nav button) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sw-gap);
+  color: var(--sw-text);
+  cursor: pointer;
+  text-decoration: none;
+  font: inherit;
+  font-size: var(--sw-label);
+  font-weight: 500;
+  line-height: var(--tse-type-label-line, 1.25rem);
+  overflow-wrap: anywhere;
+  max-inline-size: 100%;
+  min-inline-size: var(--sw-control);
+  min-block-size: var(--sw-control);
+  padding: var(--sw-tight) var(--sw-inset);
+  background: var(--sw-surface);
+  border-radius: var(--sw-radius);
+  border: var(--sw-hairline) solid var(--sw-border);
+  justify-content: center;
+}
+.sw-shell :where(.sw-button, .sw-nav a, .sw-nav button, .sw-palette li) svg { flex: none; }
+.sw-shell :where(.sw-nav a, .sw-nav button) {
+  justify-content: start;
+  text-align: start;
+  min-block-size: var(--sw-row);
+  border-color: transparent;
+}
+.sw-shell :where(.sw-button, .sw-nav a, .sw-nav button):hover { background: var(--sw-raised); }
+.sw-shell .sw-nav [aria-current="page"], .sw-shell .sw-palette [aria-selected="true"] {
+  color: var(--sw-accent);
+  background: var(--sw-selected);
+  font-weight: 600;
+}
+.sw-shell .sw-nav [aria-current="page"] { border-inline-start: var(--sw-ring) solid currentColor; }
+.sw-shell .sw-button[data-primary] {
+  background: var(--sw-action);
+  color: var(--sw-on-action);
+  border-color: var(--sw-action);
+}
+.sw-shell .sw-button:disabled { cursor: not-allowed; opacity: .65; }
+.sw-shell .sw-menu { display: none; }
+.sw-shell .sw-trigger { font-weight: normal; color: var(--sw-muted); }
+.sw-shell .sw-trigger kbd {
+  font: 500 var(--sw-caption) / 1.5 var(--sw-mono);
+  padding-inline: var(--sw-tight);
+  border: var(--sw-hairline) solid var(--sw-line);
+  border-radius: var(--sw-tight);
+  background: var(--sw-bg);
+  margin-inline-start: var(--sw-inset);
+}
+
+/* The native modal stays in the theme scope even when in the top layer. */
+.sw-shell .sw-palette {
+  inline-size: min(36rem, 100% - 2 * var(--sw-pad));
+  max-inline-size: none;
+  padding: 0;
+  max-block-size: 84dvh;
+  margin: 10dvh auto auto;
+  color: var(--sw-text);
+  background: var(--sw-surface);
+  border: var(--sw-hairline) solid var(--sw-border);
+  border-radius: var(--sw-inset);
+  box-shadow: 0 var(--sw-pad) 4rem color-mix(in srgb, var(--sw-ink) 24%, transparent);
+  overscroll-behavior: contain;
+}
+.sw-shell .sw-palette::backdrop { background: color-mix(in srgb, var(--sw-ink) 55%, transparent); }
+.sw-shell .sw-search { padding: var(--sw-inset); }
+.sw-shell .sw-search input {
+  flex: 1;
+  padding: var(--sw-gap);
+  min-inline-size: 0;
+  min-block-size: var(--sw-control);
+  color: inherit;
+  background: var(--sw-bg);
+  font: inherit;
+  border: var(--sw-hairline) solid var(--sw-border);
+  border-radius: var(--sw-radius);
+}
+.sw-shell .sw-search input::placeholder { color: var(--sw-muted); opacity: 1; }
+.sw-shell .sw-palette ul {
+  list-style: none;
+  margin: 0;
+  padding: var(--sw-gap);
+  max-block-size: min(24rem, 45dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: var(--sw-hairline) solid var(--sw-line);
+}
+.sw-shell .sw-palette ul:empty { padding: 0; border-block-end: 0; }
+.sw-shell .sw-palette li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sw-gap);
+  font-size: var(--sw-label);
+  min-block-size: var(--sw-row);
+  padding: var(--sw-gap);
+  border-radius: var(--sw-radius);
+  cursor: pointer;
+}
+.sw-shell .sw-palette li:hover { background: var(--sw-raised); }
+.sw-shell .sw-palette li[aria-selected="false"] svg { visibility: hidden; }
+.sw-shell .sw-hints { padding: var(--sw-gap) var(--sw-pad); font-size: var(--sw-label); color: var(--sw-muted); }
+
+.sw-shell :where(.sw-skeleton, .sw-progressive) { min-block-size: var(--sw-reserve, 12rem); }
+.sw-shell :where(.sw-skeleton, .sw-progressive)[data-size="page"] { min-block-size: var(--sw-reserve, 24rem); }
+.sw-shell :where(.sw-skeleton, .sw-progressive)[data-size="row"] { min-block-size: var(--sw-reserve, var(--sw-row)); }
+.sw-shell .sw-skeleton {
+  display: grid;
+  align-content: center;
+  gap: var(--sw-gap);
+  padding-inline: var(--sw-inset);
+  border-radius: var(--sw-radius);
+  background: var(--sw-surface);
+}
+.sw-shell .sw-skeleton span {
+  inline-size: 65%;
+  block-size: var(--sw-inset);
+  border-radius: var(--sw-tight);
+  background: var(--sw-line);
+}
+.sw-shell .sw-skeleton span:first-child { inline-size: 35%; }
+.sw-shell .sw-skeleton span:last-child { inline-size: 50%; }
+.sw-shell .sw-skeleton[data-size="row"] { grid-template-columns: repeat(3, 1fr); }
+.sw-shell .sw-ready { display: flow-root; }
+.sw-shell .sw-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--sw-gap);
+  background: var(--sw-surface);
+  padding: var(--tse-gap-section, 2rem) var(--sw-pad);
+  color: var(--sw-muted);
+  border: var(--sw-hairline) solid var(--sw-line);
+  border-radius: var(--sw-inset);
+}
+.sw-shell .sw-empty h2 { color: var(--sw-text); font-size: 1.125rem; font-weight: 600; margin: 0; }
+.sw-shell .sw-empty div { max-inline-size: 64ch; }
+.sw-shell .sw-toast {
+  position: fixed;
+  z-index: 1;
+  inset-inline-end: max(var(--sw-pad), env(safe-area-inset-right));
+  inset-block-end: calc(var(--sw-pad) + env(safe-area-inset-bottom) + var(--sw-toast-offset, 0rem));
+  max-inline-size: min(26rem, 100% - 2 * var(--sw-pad));
+  max-block-size: 40dvh;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sw-inset);
+}
+.sw-shell .sw-toast:has(button) {
+  border: var(--sw-hairline) solid var(--sw-border);
+  border-radius: var(--sw-inset);
+  padding: var(--sw-gap) var(--sw-gap) var(--sw-gap) var(--sw-pad);
+  color: var(--sw-text);
+  background: var(--sw-surface);
+  box-shadow: 0 var(--sw-inset) 2rem color-mix(in srgb, var(--sw-ink) 18%, transparent);
+}
+.sw-shell .sw-toast[data-tone="danger"] { border-inline-start-color: var(--sw-danger); }
+.sw-shell .sw-toast[data-tone="success"] { border-inline-start-color: var(--sw-success); }
+.sw-shell .sw-toast[data-tone]:not([data-tone="info"]):has(button) { border-inline-start-width: var(--sw-tight); }
+
+@media (max-width: 52.5rem) {
+  .sw-shell .sw-menu { display: inline-flex; }
+  .sw-shell .sw-layout { flex-direction: column; }
+  .sw-shell .sw-bar, .sw-shell .sw-main { padding-inline: var(--sw-pad); }
+  .sw-shell .sw-main { margin: 0; }
+  .sw-shell .sw-nav { flex: none; border-inline-end: 0; border-block-end: var(--sw-hairline) solid var(--sw-line); }
+  .sw-shell .sw-nav:not([data-expanded="true"]), .sw-shell .sw-trigger :is(span, kbd) { display: none; }
+}
+@media (any-pointer: coarse), (max-width: 37.5rem) {
+  .sw-shell { --sw-control: var(--sw-touch); --sw-row: max(var(--tse-row, 0rem), var(--sw-touch)); }
+  .sw-shell :where(.sw-bar, .sw-empty, .sw-nav, .sw-main) :where(button, a[href], input:not([type="checkbox"], [type="radio"]), select) {
+    min-block-size: var(--sw-touch);
+    min-inline-size: var(--sw-touch);
+  }
+  .sw-shell .sw-palette .sw-search input { min-inline-size: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sw-shell :where(.sw-button, .sw-nav a, .sw-nav button) { transition: transform 120ms ease, opacity 120ms ease; }
+  .sw-shell :where(.sw-button, .sw-nav a, .sw-nav button):active { transform: translateY(.0625rem); }
+  .sw-shell .sw-button[data-primary]:enabled:hover { opacity: .92; }
+  .sw-shell :where(.sw-palette[open], .sw-toast:has(button), .sw-ready) { animation: sw-enter 180ms ease-out; }
+}
+@keyframes sw-enter {
+  from { opacity: 0; transform: translateY(.25rem); }
+  to { opacity: 1; transform: none; }
+}

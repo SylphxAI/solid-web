@@ -63,6 +63,7 @@ for (const solidVersion of ['1.9.0', '1.9.20']) {
       await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: !location.search }));
       await page.goto(url);
       await expect(page).toHaveTitle('Fixture title');
+      await expect(page.getByText("Live · Revision 1")).toBeVisible();
       await expect(page.locator('head link[rel="canonical"]')).toHaveCount(1);
       const dock = page.getByRole('region', { name: 'Choice', exact: true });
       const optional = page.getByRole('region', { name: 'Optional choice' });

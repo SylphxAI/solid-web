@@ -50,8 +50,8 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
           gh api "repos/$GITHUB_REPOSITORY/branches/main" | jq -e --arg sha "$RELEASE_SHA" '.protected == true and .commit.sha == $sha'
-          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=merge_group&status=success&head_sha=$RELEASE_SHA" |
-            jq -er --arg sha "$RELEASE_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .event == "merge_group" and .conclusion == "success" and .path == ".github/workflows/ci.yml")][0].id // empty')
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=push&branch=main&status=success&head_sha=$RELEASE_SHA" |
+            jq -er --arg sha "$RELEASE_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .event == "push" and .head_branch == "main" and .conclusion == "success" and .path == ".github/workflows/ci.yml")][0].id // empty')
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" |
             jq -e --arg sha "$RELEASE_SHA" '
               def job($name): [.jobs[] | select(.name == $name)];
