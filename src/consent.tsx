@@ -1,5 +1,14 @@
+import { mountConsent } from "@sylphx/sdk/consent";
 import { createEffect, createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { isServer } from "solid-js/web";
+
+export type ConnectedConsentDockProps = NonNullable<Parameters<typeof mountConsent>[0]>;
+
+/** Mount the Platform preference center once for the lifetime of this Solid owner. */
+export function ConnectedConsentDock(props: ConnectedConsentDockProps = {}) {
+  onMount(() => onCleanup(mountConsent(props)));
+  return null;
+}
 
 const space = "--consent-dock-space";
 type Target = () => HTMLElement | null | undefined;

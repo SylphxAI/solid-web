@@ -1,8 +1,19 @@
 # Solid Web
 
-`@sylphx/solid-web` provides host-controlled page metadata and a consent dock for SolidJS 1.9. The host owns all copy, choices, persistence, and downstream effects. The package does not decide when to request consent or what a choice allows.
+`@sylphx/solid-web` provides page metadata and consent components for SolidJS 1.9.
 
-## Public imports
+## Connected consent
+
+```tsx
+import { ConnectedConsentDock } from '@sylphx/solid-web/consent';
+
+// Inside your root layout, once:
+<ConnectedConsentDock />
+```
+
+The Platform SDK mounts its accessible dock and preference center in `document.body` after hydration and removes them on unmount. It owns styling, key resolution, Global Privacy Control suppression, choices and ledger updates. No stylesheet import, local store, or sign-in UI is needed. The SDK can use a `sylphx-publishable-key` meta tag, a recognized first-party host or a verified portal default. For an explicit integration, pass SDK options as props, e.g. `<ConnectedConsentDock publishableKey={publicKey} sessionToken={getSessionToken} />`. Supply a callback for the current session, not a token string. Never send a secret key to the browser.
+
+## Controlled components
 
 ```tsx
 import { PageMeta } from '@sylphx/solid-web/meta';

@@ -1,9 +1,10 @@
 import { MetaProvider } from '@solidjs/meta';
-import { createSignal } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { PageMeta, type PageMetaProps } from '@sylphx/solid-web/meta';
-import { ConsentDock, hasGlobalPrivacyControl, type ConsentDockChoice, type ConsentDockProps } from '@sylphx/solid-web/consent';
+import { ConnectedConsentDock, ConsentDock, hasGlobalPrivacyControl, type ConsentDockChoice, type ConsentDockProps } from '@sylphx/solid-web/consent';
 
 export function App() {
+  const [connected, setConnected] = createSignal(true);
   const [open, setOpen] = createSignal(true);
   const [optionalOpen, setOptionalOpen] = createSignal(true);
   let opener!: HTMLButtonElement;
@@ -39,6 +40,8 @@ export function App() {
             rejectLabel="Decline optional" onReject={() => setOptionalOpen(false)} />
         </div>
         <button type="button" onClick={event => { event.currentTarget.textContent = String(hasGlobalPrivacyControl()); }}>Read signal</button>
+        <button type="button" onClick={() => setConnected(!connected())}>Toggle connected</button>
+        <Show when={connected()}><ConnectedConsentDock /></Show>
         <aside>After optional dock</aside>
         <ConsentDock {...consent} />
       </main>

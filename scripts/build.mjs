@@ -5,7 +5,7 @@ import solid from 'vite-plugin-solid';
 
 await rm('dist', { recursive: true, force: true });
 const entry = { meta: 'src/meta.tsx', consent: 'src/consent.tsx' };
-const external = /^(?:solid-js|@solidjs\/meta)(?:\/|$)/;
+const external = /^(?:solid-js|@solidjs\/meta|@sylphx\/sdk)(?:\/|$)/;
 for (const ssr of [false, true]) {
   await build({
     configFile: false,
