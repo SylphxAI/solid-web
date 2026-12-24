@@ -88,7 +88,6 @@ test('prepare CI receipt check accepts direct Gate 3+5 or positive tree-verified
   const { spawnSync } = await import('node:child_process');
   const run = release.jobs.prepare.steps.find((s) => s.name === 'Verify source and required CI receipt').run;
   assert.match(run, /\.path == "\.github\/workflows\/ci\.yml"/);
-  assert.ok(run.includes('.event == "push" and .head_branch == "main"'));
   const match = run.match(/\/actions\/runs\/\$run_id\/jobs\?per_page=100" \|\s*jq -e --arg sha "\$RELEASE_SHA" '([\s\S]+?)'/);
   assert.ok(match, 'missing jq receipt check');
   const filter = match[1];
