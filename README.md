@@ -1,5 +1,7 @@
 # Solid Web
 
+SolidJS 1.9 application primitives: [Shell, commands and loading](SHELL.md) · [Configuration editor](ADMIN.md) · [SEO, sitemap and locale](SEO.md). Import only the subpaths you use.
+
 `@sylphx/solid-web` provides host-controlled page metadata and a consent dock for SolidJS 1.9. The host owns all copy, choices, persistence, and downstream effects. The package does not decide when to request consent or what a choice allows.
 
 ## Public imports

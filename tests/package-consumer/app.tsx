@@ -1,6 +1,9 @@
 import { MetaProvider } from '@solidjs/meta';
 import { createSignal } from 'solid-js';
-import { PageMeta, type PageMetaProps } from '@sylphx/solid-web/meta';
+import { Seo } from '@sylphx/solid-web/seo';
+import { createI18n } from '@sylphx/solid-web/locale';
+import { Shell, Progressive } from '@sylphx/solid-web/shell';
+import { RevisionEditor } from '@sylphx/solid-web/admin';
 import { ConsentDock, hasGlobalPrivacyControl, type ConsentDockChoice, type ConsentDockProps } from '@sylphx/solid-web/consent';
 
 export function App() {
@@ -9,11 +12,7 @@ export function App() {
   let opener!: HTMLButtonElement;
   let scope!: HTMLElement;
   let optionalScope!: HTMLDivElement;
-  const meta: PageMetaProps = {
-    title: 'Fixture title',
-    meta: [{ name: 'description', content: 'Fixture description' }],
-    links: [{ rel: 'canonical', href: 'https://example.test/fixture' }],
-  };
+  const { t } = createI18n({ en: { title: 'Fixture title' } });
   const choices: readonly ConsentDockChoice[] = [
     { label: 'Reject', onSelect: () => setOpen(false) },
     { label: 'Analytics', onSelect: () => setOpen(false) },
@@ -29,7 +28,7 @@ export function App() {
   };
   return (
     <MetaProvider>
-      <PageMeta {...meta} />
+      <Seo title={t('title')} origin="https://example.test" path="/fixture" description="Fixture description" />
       <main ref={scope}>
         <button ref={opener} onClick={() => setOpen(true)}>Open choices</button>
         <div ref={optionalScope}>
@@ -42,6 +41,13 @@ export function App() {
         <aside>After optional dock</aside>
         <ConsentDock {...consent} />
       </main>
+      <Shell brand="Fixture" commands={[{id:'open',label:'Open',run:()=>setOpen(true)}]}>
+        <Progressive>
+          <RevisionEditor title="Admin" onDenied={() => {}} fields={() => null} diff={() => []} readOnly
+            source={{read:async () => ({revision:'1',value:true}),history:async () => ({entries:[]}),
+              publish:async () => { throw new Error('read only'); }}} />
+        </Progressive>
+      </Shell>
     </MetaProvider>
   );
 }

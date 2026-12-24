@@ -4,7 +4,7 @@ import { build } from 'vite';
 import solid from 'vite-plugin-solid';
 
 await rm('dist', { recursive: true, force: true });
-const entry = { meta: 'src/meta.tsx', consent: 'src/consent.tsx' };
+const entry = { meta: 'src/meta.tsx', consent: 'src/consent.tsx', shell: 'src/shell.tsx', admin: 'src/admin.tsx', seo: 'src/seo.tsx', locale: 'src/locale.ts' };
 const external = /^(?:solid-js|@solidjs\/meta)(?:\/|$)/;
 for (const ssr of [false, true]) {
   await build({
@@ -20,4 +20,6 @@ for (const ssr of [false, true]) {
   });
 }
 await copyFile('src/consent.css', 'dist/browser/consent.css');
+await copyFile('src/shell.css', 'dist/browser/shell.css');
+await copyFile('src/admin.css', 'dist/browser/admin.css');
 execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '--declaration', '--emitDeclarationOnly'], { stdio: 'inherit' });
