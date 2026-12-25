@@ -1,5 +1,5 @@
 [ci]
 standard = "5-gate"
-classes = ["release"]
+classes = ["release", "deep_verify"]
 formal = "none"
 formal_reason = "Pure TypeScript/SolidJS UI library (@sylphx/solid-web) with zero server state, storage, auth, or consensus invariants; verified by strict tsc, release expression/script contract tests, and Playwright Chromium SSR/hydration + tarball consumer E2E."
